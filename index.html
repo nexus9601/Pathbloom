@@ -1,144 +1,173 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pathbloom — Map Your Journey. Bloom Your Story.</title>
-  <meta name="description" content="Pathbloom is the world's most beautiful travel journaling platform. Map your journeys, share your stories, and discover new paths across the globe." />
+  <title>Pathbloom &mdash; Map Your Journey. Keep Every Path.</title>
+  <meta name="description"
+    content="Pathbloom is a cartographic travel atlas and field journal. Track visited countries, draw custom routes, and document journeys across the globe." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
 
   <style>
-    /* ══════════════════════════════════════════
-       RESET & DESIGN TOKENS
-    ══════════════════════════════════════════ */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+    /* ====================================================================
+       DESIGN TOKENS — Shared with Atlas Workspace (dashboard.html)
+       ==================================================================== */
     :root {
-      --bg:           #0d1c18;
-      --bg2:          #091510;
-      --surface:      rgba(255,255,255,0.035);
-      --surface2:     rgba(255,255,255,0.06);
-      --border:       rgba(93,202,165,0.14);
-      --border2:      rgba(93,202,165,0.28);
-      --green:        #3dcfa0;
-      --green2:       #5dcaa5;
-      --green3:       #2ab88a;
-      --green-dim:    rgba(61,207,160,0.10);
-      --green-glow:   rgba(61,207,160,0.25);
-      --orange:       #D85A30;
-      --orange-dim:   rgba(216,90,48,0.12);
-      --text:         #e1f0ea;
-      --text-dim:     #7aaa96;
-      --text-mute:    #3d6457;
-      --nav-h:        68px;
-      --radius:       16px;
+      color-scheme: dark;
+      --bg-canvas: #070b0a;
+      --bg-bar: #0b100e;
+      --bg-panel: #0f1613;
+      --bg-card: #141d19;
+      --bg-card-hover: #192420;
+      --bg-elevated: #1b2722;
+
+      --border-subtle: rgba(220, 238, 229, 0.08);
+      --border-default: rgba(220, 238, 229, 0.14);
+      --border-strong: rgba(220, 238, 229, 0.24);
+
+      --text-primary: #ebf2ef;
+      --text-secondary: #9cb2a8;
+      --text-muted: #6c8379;
+
+      --accent: #34c796;
+      --accent-hover: #42d6a4;
+      --accent-soft: rgba(52, 199, 150, 0.12);
+      --accent-border: rgba(52, 199, 150, 0.34);
+      --accent-ink: #042117;
+
+      --terracotta: #d85a30;
+      --terracotta-soft: rgba(216, 90, 48, 0.13);
+      --terracotta-border: rgba(216, 90, 48, 0.32);
+
+      --cobalt: #5c8df6;
+      --cobalt-soft: rgba(92, 141, 246, 0.13);
+      --cobalt-border: rgba(92, 141, 246, 0.32);
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --nav-h: 58px;
+      --max-w: 1220px;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --ease-out: 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    html { scroll-behavior: smooth; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    html, body {
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
-    /* ══════════════════════════════════════════
-       AMBIENT BACKGROUND
-    ══════════════════════════════════════════ */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 70% 50% at 15% 5%,  rgba(61,207,160,0.07) 0%, transparent 65%),
-        radial-gradient(ellipse 50% 60% at 85% 85%, rgba(93,202,165,0.05) 0%, transparent 65%),
-        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(216,90,48,0.03) 0%, transparent 60%);
-      pointer-events: none;
-      z-index: 0;
+    a {
+      color: inherit;
     }
 
-    /* ══════════════════════════════════════════
-       FLOATING PARTICLES
-    ══════════════════════════════════════════ */
-    #particles {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
+    button {
+      font-family: inherit;
+      cursor: pointer;
     }
 
-    .particle {
+    /* Subtle architectural grid backdrop on top section only */
+    .grid-backdrop {
       position: absolute;
-      border-radius: 50%;
-      background: var(--green);
-      opacity: 0;
-      animation: float-up linear infinite;
+      inset: 0 0 auto 0;
+      height: 760px;
+      background-image:
+        linear-gradient(to right, rgba(220, 238, 229, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(220, 238, 229, 0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 0%, transparent 95%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 0%, transparent 95%);
+      pointer-events: none;
+      z-index: 0;
     }
 
-    @keyframes float-up {
-      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
-      10%  { opacity: 0.25; }
-      90%  { opacity: 0.08; }
-      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
     }
 
-    /* ══════════════════════════════════════════
+    /* ====================================================================
        NAVIGATION BAR
-    ══════════════════════════════════════════ */
+       ==================================================================== */
     .nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
+      position: sticky;
+      top: 0;
       z-index: 100;
       height: var(--nav-h);
-      display: flex;
-      align-items: center;
-      padding: 0 40px;
-      transition: background 0.35s ease, box-shadow 0.35s ease, height 0.35s ease;
+      background: rgba(7, 11, 10, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background var(--ease-out), border-color var(--ease-out);
     }
 
     .nav.scrolled {
-      height: 58px;
-      background: rgba(9, 21, 16, 0.85);
-      backdrop-filter: blur(20px) saturate(1.5);
-      box-shadow: 0 1px 0 var(--border), 0 4px 24px rgba(0,0,0,0.4);
+      background: rgba(11, 16, 14, 0.96);
+      border-bottom-color: var(--border-default);
     }
 
     .nav-inner {
-      width: 100%;
-      max-width: 1280px;
+      height: 100%;
+      max-width: var(--max-w);
       margin: 0 auto;
+      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 32px;
+      gap: 24px;
     }
 
-    /* Logo */
-    .nav-logo {
-      display: flex;
+    .brand-lockup {
+      display: inline-flex;
       align-items: center;
+      gap: 9px;
       text-decoration: none;
       flex-shrink: 0;
     }
 
-    .nav-logo img {
-      height: 36px;
-      width: auto;
-      filter: brightness(1.2) drop-shadow(0 0 8px rgba(61,207,160,0.25));
-      transition: filter 0.2s;
+    .brand-mark {
+      width: 24px;
+      height: 24px;
     }
 
-    .nav-logo:hover img {
-      filter: brightness(1.4) drop-shadow(0 0 14px rgba(61,207,160,0.45));
+    .brand-name {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text-primary);
     }
 
-    /* Nav links */
+    .brand-name span {
+      color: var(--accent);
+    }
+
     .nav-links {
       display: flex;
       align-items: center;
@@ -147,1060 +176,1137 @@
     }
 
     .nav-links a {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
       font-size: 13.5px;
       font-weight: 500;
-      color: var(--text-dim);
+      color: var(--text-secondary);
       text-decoration: none;
-      border-radius: 50px;
-      transition: color 0.2s, background 0.2s;
+      transition: color var(--ease-out), background var(--ease-out);
     }
-
-    .nav-links a i { font-size: 15px; }
 
     .nav-links a:hover {
-      color: var(--text);
-      background: var(--green-dim);
+      color: var(--text-primary);
+      background: var(--bg-card);
     }
 
-    .nav-links a.active {
-      color: var(--green);
-      background: var(--green-dim);
-    }
-
-    /* Nav right actions */
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
-    .btn-nav-ghost {
-      padding: 8px 18px;
-      font-size: 13px;
-      font-weight: 500;
-      font-family: 'Inter', sans-serif;
-      color: var(--text-dim);
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 50px;
-      cursor: pointer;
-      transition: color 0.2s, border-color 0.2s, background 0.2s;
-    }
-
-    .btn-nav-ghost:hover {
-      color: var(--text);
-      border-color: var(--border2);
-      background: var(--green-dim);
-    }
-
-    .btn-nav-cta {
-      padding: 8px 22px;
-      font-size: 13px;
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
       font-weight: 600;
-      font-family: 'Inter', sans-serif;
-      color: #062b20;
-      background: linear-gradient(135deg, #2db88a 0%, #3dcfa0 60%, #4dd8ab 100%);
-      border: none;
-      border-radius: 50px;
-      cursor: pointer;
-      box-shadow: 0 2px 12px rgba(61,207,160,0.28);
-      transition: transform 0.15s, box-shadow 0.2s;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background var(--ease-out), border-color var(--ease-out), color var(--ease-out), transform 0.1s;
+      white-space: nowrap;
     }
 
-    .btn-nav-cta:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(61,207,160,0.40);
+    .btn:active {
+      transform: scale(0.98);
     }
 
-    .btn-nav-cta:active { transform: translateY(0) scale(0.97); }
+    .btn-sm {
+      height: 34px;
+      padding: 0 13px;
+      font-size: 13px;
+    }
 
-    /* Hamburger (mobile) */
+    .btn-md {
+      height: 40px;
+      padding: 0 18px;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border-color: var(--border-default);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      background: var(--bg-card);
+    }
+
     .nav-hamburger {
       display: none;
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      color: var(--text-dim);
-      cursor: pointer;
+      width: 34px;
+      height: 34px;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
       font-size: 18px;
-      line-height: 1;
     }
 
-    /* Mobile drawer */
     .nav-drawer {
       display: none;
       position: fixed;
       top: var(--nav-h);
-      left: 0; right: 0;
-      background: rgba(9, 21, 16, 0.97);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
+      left: 0;
+      right: 0;
+      background: var(--bg-bar);
+      border-bottom: 1px solid var(--border-default);
+      padding: 12px 20px 18px;
       flex-direction: column;
-      padding: 20px 24px;
-      gap: 6px;
-      z-index: 99;
-      transform: translateY(-12px);
-      opacity: 0;
-      transition: opacity 0.25s, transform 0.25s;
+      gap: 4px;
+      z-index: 95;
     }
 
     .nav-drawer.open {
       display: flex;
-      opacity: 1;
-      transform: translateY(0);
     }
 
     .nav-drawer a {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
       font-size: 14px;
       font-weight: 500;
-      color: var(--text-dim);
+      color: var(--text-secondary);
       text-decoration: none;
-      border-radius: 12px;
-      transition: color 0.2s, background 0.2s;
     }
 
-    .nav-drawer a:hover { color: var(--text); background: var(--green-dim); }
+    .nav-drawer a:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
 
-    /* ══════════════════════════════════════════
-       HERO SECTION
-    ══════════════════════════════════════════ */
+    /* ====================================================================
+       HERO SECTION — Split Editorial + Interactive Atlas Instrument
+       ==================================================================== */
     .hero {
       position: relative;
       z-index: 1;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      padding: 56px 0 72px;
+      border-bottom: 1px solid var(--border-subtle);
+      scroll-margin-top: var(--nav-h);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 44px;
       align-items: center;
-      justify-content: flex-start;
-      padding-top: calc(var(--nav-h) + 48px);
-      overflow: hidden;
     }
 
-    /* Headline */
-    .hero-content {
-      position: relative;
-      z-index: 3;
-      text-align: center;
-      padding: 0 24px;
-      max-width: 860px;
-    }
-
-    .hero-eyebrow {
+    .kicker {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 14px 5px 10px;
-      background: var(--green-dim);
-      border: 1px solid var(--border);
-      border-radius: 50px;
+      font-family: var(--font-mono);
       font-size: 11.5px;
       font-weight: 500;
-      color: var(--green2);
-      letter-spacing: 0.5px;
-      margin-bottom: 24px;
-      opacity: 0;
-      animation: fade-up 0.7s 0.2s ease forwards;
+      color: var(--accent);
+      letter-spacing: 0.4px;
+      margin-bottom: 18px;
     }
 
-    .hero-eyebrow .pulse-dot {
-      width: 7px; height: 7px;
+    .kicker-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-      animation: blink 2s ease-in-out infinite;
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50%       { opacity: 0.3; }
+      background: var(--accent);
     }
 
     .hero-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: clamp(40px, 7vw, 80px);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -2px;
-      margin-bottom: 20px;
-      opacity: 0;
-      animation: fade-up 0.8s 0.35s ease forwards;
+      font-size: clamp(34px, 4.4vw, 52px);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-bottom: 18px;
     }
 
-    .hero-title .line-green {
-      background: linear-gradient(90deg, #3dcfa0, #5dcaa5, #4ae8b4);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .hero-title .line-orange {
-      background: linear-gradient(90deg, #e8845a, #D85A30);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    .hero-title em {
+      font-style: normal;
+      color: var(--accent);
     }
 
     .hero-sub {
-      font-size: clamp(15px, 2vw, 18px);
-      color: var(--text-dim);
-      line-height: 1.7;
-      max-width: 560px;
-      margin: 0 auto 32px;
-      opacity: 0;
-      animation: fade-up 0.8s 0.5s ease forwards;
+      font-size: 16px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      max-width: 480px;
+      margin-bottom: 28px;
     }
 
     .hero-ctas {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 14px;
+      gap: 10px;
       flex-wrap: wrap;
-      opacity: 0;
-      animation: fade-up 0.8s 0.65s ease forwards;
+      margin-bottom: 36px;
     }
 
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 14px 30px;
-      font-size: 15px;
-      font-weight: 600;
-      font-family: 'Inter', sans-serif;
-      color: #062b20;
-      background: linear-gradient(135deg, #2db88a 0%, #3dcfa0 60%, #4dd8ab 100%);
-      border: none;
-      border-radius: 50px;
-      cursor: pointer;
-      box-shadow: 0 4px 20px rgba(61,207,160,0.30);
-      transition: transform 0.15s, box-shadow 0.2s;
-      text-decoration: none;
+    .hero-specs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 20px;
+      gap: 16px;
     }
 
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 32px rgba(61,207,160,0.45);
+    .spec-item {
+      border-left: 1px solid var(--border-subtle);
+      padding-left: 14px;
     }
 
-    .btn-primary:active { transform: translateY(0) scale(0.97); }
+    .spec-item:first-child {
+      border-left: none;
+      padding-left: 0;
+    }
 
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 13px 28px;
+    .spec-val {
+      font-family: var(--font-mono);
       font-size: 15px;
       font-weight: 500;
-      font-family: 'Inter', sans-serif;
-      color: var(--text-dim);
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 50px;
-      cursor: pointer;
-      transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.15s;
-      text-decoration: none;
+      color: var(--text-primary);
+      line-height: 1.2;
     }
 
-    .btn-secondary:hover {
-      color: var(--text);
-      border-color: var(--border2);
-      background: var(--green-dim);
-      transform: translateY(-1px);
+    .spec-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
     }
 
-    /* ── Globe wrapper ── */
-    .globe-wrapper {
+    /* Framed Globe Instrument Panel */
+    .atlas-frame {
+      background: var(--bg-bar);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .atlas-frame-bar {
+      height: 42px;
+      padding: 0 12px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .atlas-frame-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .atlas-quick-jumps {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .atlas-quick-jumps::-webkit-scrollbar {
+      display: none;
+    }
+
+    .jump-btn {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 5px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      transition: background var(--ease-out), color var(--ease-out), border-color var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .jump-btn:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .jump-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .globe-stage {
       position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 900px;
-      margin: 40px auto 0;
-      opacity: 0;
-      animation: fade-in-globe 1.2s 0.9s ease forwards;
-    }
-
-    @keyframes fade-in-globe {
-      from { opacity: 0; transform: scale(0.96); }
-      to   { opacity: 1; transform: scale(1); }
+      background: radial-gradient(circle at 50% 50%, #0d1915 0%, #070b0a 75%);
     }
 
     #globe-container {
       width: 100%;
-      aspect-ratio: 1 / 0.7;
-      border-radius: 24px;
-      overflow: hidden;
-      background: transparent;
+      aspect-ratio: 4 / 3;
+      min-height: 340px;
       cursor: grab;
     }
 
-    #globe-container:active { cursor: grabbing; }
-
-    /* Floating stat badges around the globe */
-    .globe-stats {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
+    #globe-container:active {
+      cursor: grabbing;
     }
 
-    .globe-stat {
-      position: absolute;
+    .atlas-frame-foot {
+      height: 36px;
+      padding: 0 12px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: rgba(9, 21, 16, 0.75);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 16px;
-      backdrop-filter: blur(14px);
-      pointer-events: none;
-      opacity: 0;
-      animation: stat-float 0.7s ease forwards;
-    }
-
-    .globe-stat:nth-child(1) { top: 12%;  left: 2%;  animation-delay: 1.4s; }
-    .globe-stat:nth-child(2) { top: 55%;  left: 1%;  animation-delay: 1.6s; }
-    .globe-stat:nth-child(3) { top: 12%;  right: 2%; animation-delay: 1.5s; }
-    .globe-stat:nth-child(4) { top: 62%;  right: 1%; animation-delay: 1.7s; }
-
-    @keyframes stat-float {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .globe-stat .stat-icon {
-      font-size: 20px;
-      color: var(--green);
-      line-height: 1;
-    }
-
-    .globe-stat .stat-num {
-      font-size: 18px;
-      font-weight: 700;
-      font-family: 'Outfit', sans-serif;
-      color: var(--text);
-      letter-spacing: -0.5px;
-      line-height: 1.1;
-    }
-
-    .globe-stat .stat-lbl {
-      font-size: 10px;
-      color: var(--text-mute);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      line-height: 1.2;
-    }
-
-    /* Globe controls hint */
-    .globe-hint {
-      text-align: center;
-      margin-top: 12px;
-      font-size: 12px;
-      color: var(--text-mute);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      opacity: 0;
-      animation: fade-up 0.6s 2.1s ease forwards;
-    }
-
-    .globe-hint span {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    /* ── Scroll chevron ── */
-    .scroll-cue {
-      position: absolute;
-      bottom: 28px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      z-index: 5;
-      opacity: 0;
-      animation: fade-up 0.6s 2.4s ease forwards;
-    }
-
-    .scroll-cue span {
-      font-size: 10px;
-      color: var(--text-mute);
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-    }
-
-    .scroll-cue i {
-      font-size: 18px;
-      color: var(--text-mute);
-      animation: bounce-down 1.8s ease-in-out infinite;
-    }
-
-    @keyframes bounce-down {
-      0%, 100% { transform: translateY(0); }
-      50%       { transform: translateY(6px); }
-    }
-
-    /* ── Shared animations ── */
-    @keyframes fade-up {
-      from { opacity: 0; transform: translateY(18px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ══════════════════════════════════════════
-       RESPONSIVE
-    ══════════════════════════════════════════ */
-    @media (max-width: 768px) {
-      .nav-links, .btn-nav-ghost { display: none; }
-      .nav-hamburger { display: block; }
-      .nav { padding: 0 20px; }
-      .hero-content { padding: 0 16px; }
-      .hero-title { letter-spacing: -1px; }
-      .globe-stat:nth-child(2),
-      .globe-stat:nth-child(4) { display: none; }
-      .globe-stat:nth-child(1) { top: 8%; left: 4%; }
-      .globe-stat:nth-child(3) { top: 8%; right: 4%; }
-    }
-
-    @media (max-width: 480px) {
-      .globe-wrapper { margin-top: 28px; }
-      .hero { padding-top: calc(var(--nav-h) + 32px); }
-      .hero-ctas { gap: 10px; }
-      .btn-primary, .btn-secondary { padding: 12px 22px; font-size: 14px; }
-      .globe-stat { padding: 8px 12px; }
-      .globe-stat .stat-num { font-size: 15px; }
-    }
-
-    /* ══════════════════════════════════════════
-       FEATURES / HOW IT WORKS
-    ══════════════════════════════════════════ */
-    .features {
-      position: relative;
-      z-index: 1;
-      padding: 120px 24px;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    /* Section header shared style */
-    .section-header {
-      text-align: center;
-      margin-bottom: 72px;
-    }
-
-    .section-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 16px;
-      background: var(--green-dim);
-      border: 1px solid var(--border);
-      border-radius: 50px;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 600;
-      color: var(--green2);
-      letter-spacing: 1.5px;
+      color: var(--text-muted);
+    }
+
+    .atlas-coords {
+      color: var(--text-secondary);
+    }
+
+    /* ====================================================================
+       ARCHITECTURE / WORKFLOW GRID
+       ==================================================================== */
+    .section {
+      padding: 84px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      scroll-margin-top: var(--nav-h);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent);
       text-transform: uppercase;
-      margin-bottom: 20px;
+      letter-spacing: 0.7px;
+      margin-bottom: 10px;
     }
 
     .section-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: clamp(32px, 5vw, 52px);
-      font-weight: 800;
-      letter-spacing: -1.5px;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
       line-height: 1.15;
-      color: var(--text);
-      margin-bottom: 16px;
+      color: var(--text-primary);
     }
 
-    .section-title .accent-green {
-      background: linear-gradient(90deg, #3dcfa0, #4ae8b4);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .section-sub {
-      font-size: 17px;
-      color: var(--text-dim);
-      line-height: 1.7;
-      max-width: 540px;
-      margin: 0 auto;
-    }
-
-    /* Feature cards grid */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-      margin-bottom: 64px;
-    }
-
-    .feat-card {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 36px 32px 32px;
-      overflow: hidden;
-      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
-      opacity: 0;
-      transform: translateY(32px);
-    }
-
-    .feat-card.visible {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.3s, box-shadow 0.3s;
-    }
-
-    .feat-card:nth-child(2) { transition-delay: 0.12s; }
-    .feat-card:nth-child(3) { transition-delay: 0.24s; }
-
-    .feat-card:hover {
-      border-color: var(--border2);
-      transform: translateY(-6px);
-      box-shadow: 0 20px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(93,202,165,0.1);
-    }
-
-    /* Card corner glow */
-    .feat-card::before {
-      content: '';
-      position: absolute;
-      top: -40px; right: -40px;
-      width: 140px; height: 140px;
-      border-radius: 50%;
-      background: radial-gradient(circle, var(--card-glow, rgba(61,207,160,0.10)) 0%, transparent 70%);
-      pointer-events: none;
-      transition: opacity 0.3s;
-    }
-
-    .feat-card:hover::before { opacity: 1.5; }
-
-    .feat-card.orange-accent { --card-glow: rgba(216,90,48,0.10); }
-    .feat-card.blue-accent   { --card-glow: rgba(100,170,255,0.10); }
-
-    /* Step number badge */
-    .feat-step {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px; height: 32px;
-      border-radius: 50%;
-      background: var(--green-dim);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--green);
-      letter-spacing: 0;
-      margin-bottom: 20px;
-      font-family: 'Outfit', sans-serif;
-    }
-
-    .feat-card.orange-accent .feat-step {
-      background: var(--orange-dim);
-      border-color: rgba(216,90,48,0.25);
-      color: var(--orange);
-    }
-
-    /* Icon */
-    .feat-icon-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 56px; height: 56px;
-      border-radius: 18px;
-      background: var(--green-dim);
-      border: 1px solid var(--border);
-      margin-bottom: 24px;
-      transition: background 0.3s, box-shadow 0.3s;
-    }
-
-    .feat-card:hover .feat-icon-wrap {
-      background: rgba(61,207,160,0.18);
-      box-shadow: 0 0 24px rgba(61,207,160,0.20);
-    }
-
-    .feat-icon-wrap i {
-      font-size: 26px;
-      color: var(--green);
-    }
-
-    .feat-card.orange-accent .feat-icon-wrap {
-      background: var(--orange-dim);
-      border-color: rgba(216,90,48,0.2);
-    }
-
-    .feat-card.orange-accent .feat-icon-wrap i { color: var(--orange); }
-    .feat-card.orange-accent:hover .feat-icon-wrap {
-      background: rgba(216,90,48,0.20);
-      box-shadow: 0 0 24px rgba(216,90,48,0.20);
-    }
-
-    .feat-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 21px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 12px;
-      letter-spacing: -0.4px;
-    }
-
-    .feat-desc {
+    .section-desc {
+      max-width: 440px;
       font-size: 14.5px;
-      color: var(--text-dim);
-      line-height: 1.75;
+      color: var(--text-secondary);
+      line-height: 1.6;
     }
 
-    /* Feature bullet list inside card */
-    .feat-bullets {
-      list-style: none;
-      margin-top: 20px;
+    /* Hairline Architectural Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .bento-cell {
+      background: var(--bg-panel);
+      padding: 28px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 16px;
     }
 
-    .feat-bullets li {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 13.5px;
-      color: var(--text-dim);
-      line-height: 1.5;
-    }
-
-    .feat-bullets li i {
-      font-size: 15px;
-      color: var(--green);
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    .feat-card.orange-accent .feat-bullets li i { color: var(--orange); }
-
-    /* Process flow strip */
-    .process-strip {
+    .bento-meta {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px 40px;
-      flex-wrap: wrap;
-      gap: 8px;
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.6s 0.3s ease, transform 0.6s 0.3s ease;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .process-strip.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .process-step {
-      display: flex;
+    .bento-tag {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 16px;
-    }
-
-    .process-step .ps-num {
-      font-family: 'Outfit', sans-serif;
+      gap: 6px;
+      font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 700;
-      color: var(--green);
-      width: 22px; height: 22px;
-      border-radius: 50%;
-      background: var(--green-dim);
-      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .bento-tag i {
+      font-size: 15px;
+      color: var(--accent);
+    }
+
+    .bento-tag.cobalt i {
+      color: var(--cobalt);
+    }
+
+    .bento-tag.terracotta i {
+      color: var(--terracotta);
+    }
+
+    .bento-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .bento-copy {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Embedded UI Preview Miniatures */
+    .ui-preview {
+      margin-top: auto;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .preview-row {
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 9px;
+      padding: 7px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+    }
+
+    .preview-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
       flex-shrink: 0;
     }
 
-    .process-step .ps-label {
-      font-size: 13px;
+    .preview-label {
+      flex: 1;
+      color: var(--text-primary);
       font-weight: 500;
-      color: var(--text-dim);
-      white-space: nowrap;
     }
 
-    .process-arrow {
-      color: var(--text-mute);
-      font-size: 16px;
-      flex-shrink: 0;
+    .preview-mono {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
-    /* Responsive features */
-    @media (max-width: 900px) {
-      .features-grid { grid-template-columns: 1fr; gap: 16px; }
-      .features { padding: 80px 16px; }
-      .process-strip { padding: 20px 16px; }
-      .process-step .ps-label { font-size: 12px; }
+    .preview-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
-    @media (max-width: 600px) {
-      .process-strip { flex-direction: column; align-items: flex-start; }
-      .process-arrow { transform: rotate(90deg); margin-left: 20px; }
+    .preview-pill.cobalt {
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+    }
+
+    /* ====================================================================
+       EXPEDITION / ROUTES TABLE SECTION
+       ==================================================================== */
+    .routes-table {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-panel);
+    }
+
+    .route-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 110px 110px 130px;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background var(--ease-out);
+    }
+
+    .route-row:last-child {
+      border-bottom: none;
+    }
+
+    .route-row.header {
+      background: var(--bg-bar);
+      padding: 10px 20px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .route-row:not(.header):hover {
+      background: var(--bg-card);
+    }
+
+    .route-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .route-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .route-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .route-action {
+      display: inline-flex;
+      justify-content: flex-end;
+    }
+
+    /* ====================================================================
+       CLOSING BAND & FOOTER
+       ==================================================================== */
+    .cta-band {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .cta-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .cta-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .cta-sub {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    .cta-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .footer {
+      padding: 32px 0;
+      background: var(--bg-bar);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color var(--ease-out);
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* ====================================================================
+       RESPONSIVE
+       ==================================================================== */
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .hero {
+        padding: 40px 0 56px;
+      }
+
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .route-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 14px;
+      }
+
+      .route-row.header {
+        display: none;
+      }
+
+      .route-action {
+        justify-content: flex-start;
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links,
+      .nav-actions .btn-ghost {
+        display: none;
+      }
+
+      .nav-hamburger {
+        display: inline-flex;
+      }
+
+      .hero-specs {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .spec-item {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 10px;
+      }
+
+      .spec-item:first-child {
+        border-top: none;
+        padding-top: 0;
+      }
+
+      .cta-box {
+        padding: 24px;
+      }
+
+      .atlas-frame-label span {
+        display: none;
+      }
     }
   </style>
 </head>
+
 <body>
-
-  <!-- ── Particles ── -->
-  <div id="particles" aria-hidden="true"></div>
-
-  <!-- ════════════════════════════════════════
-       NAVIGATION
-  ════════════════════════════════════════ -->
+  <!-- NAVIGATION -->
   <nav class="nav" id="main-nav" role="navigation" aria-label="Main navigation">
     <div class="nav-inner">
-
-      <!-- Logo -->
-      <a href="/" class="nav-logo" aria-label="Pathbloom home">
-        <img src="logo.svg" alt="Pathbloom" />
+      <a href="index.html" class="brand-lockup" aria-label="Pathbloom home">
+        <svg class="brand-mark" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g transform="translate(20,20)">
+            <ellipse cx="0" cy="-10" rx="3.4" ry="7.5" transform="rotate(0)" fill="#34c796" opacity="0.85" />
+            <ellipse cx="0" cy="-10" rx="3.4" ry="7.5" transform="rotate(45)" fill="#34c796" opacity="0.85" />
+            <ellipse cx="0" cy="-10" rx="3.4" ry="7.5" transform="rotate(90)" fill="#34c796" opacity="0.85" />
+            <ellipse cx="0" cy="-10" rx="3.4" ry="7.5" transform="rotate(135)" fill="#34c796" opacity="0.85" />
+            <ellipse cx="0" cy="-10" rx="3.4" ry="7.5" transform="rotate(180)" fill="#34c796" opacity="0.85" />
+            <ellipse cx="0" cy="-10" rx="3.4" ry="7.5" transform="rotate(225)" fill="#34c796" opacity="0.85" />
+            <ellipse cx="0" cy="-10" rx="3.4" ry="7.5" transform="rotate(270)" fill="#34c796" opacity="0.85" />
+            <ellipse cx="0" cy="-10" rx="3.4" ry="7.5" transform="rotate(315)" fill="#34c796" opacity="0.85" />
+            <circle cx="0" cy="0" r="4.5" fill="#ebf2ef" />
+            <circle cx="0" cy="0" r="2.2" fill="#d85a30" />
+          </g>
+        </svg>
+        <span class="brand-name">Path<span>bloom</span></span>
       </a>
 
-      <!-- Desktop links -->
       <ul class="nav-links" role="list">
-        <li><a href="#globe" class="active"><i class="ti ti-world" aria-hidden="true"></i> Explore</a></li>
-        <li><a href="#features"><i class="ti ti-users" aria-hidden="true"></i> Community</a></li>
-        <li><a href="#destinations"><i class="ti ti-route" aria-hidden="true"></i> Routes</a></li>
-        <li><a href="#pricing"><i class="ti ti-sparkles" aria-hidden="true"></i> Pricing</a></li>
+        <li><a href="#atlas">Atlas</a></li>
+        <li><a href="#workflow">Workspace</a></li>
+        <li><a href="#routes">Routes</a></li>
+        <li><a href="dashboard.html">Live App</a></li>
       </ul>
 
-      <!-- Actions -->
       <div class="nav-actions">
-        <button class="btn-nav-ghost" onclick="window.location.href='pathbloom_login_page.html'">Sign In</button>
-        <button class="btn-nav-cta" onclick="window.location.href='pathbloom_login_page.html'">
-          Start for free <i class="ti ti-arrow-right" aria-hidden="true"></i>
-        </button>
+        <a href="pathbloom_login_page.html" class="btn btn-sm btn-ghost">Sign in</a>
+        <a href="dashboard.html" class="btn btn-sm btn-primary">
+          Open Atlas <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+        </a>
         <button class="nav-hamburger" id="hamburger-btn" aria-label="Open menu" aria-expanded="false">
-          <i class="ti ti-menu-2" id="hamburger-icon"></i>
+          <i class="ti ti-menu-2" id="hamburger-icon" aria-hidden="true"></i>
         </button>
       </div>
-
     </div>
   </nav>
 
   <!-- Mobile drawer -->
   <div class="nav-drawer" id="nav-drawer" aria-hidden="true">
-    <a href="#globe" onclick="closeDrawer()"><i class="ti ti-world"></i> Explore</a>
-    <a href="#features" onclick="closeDrawer()"><i class="ti ti-users"></i> Community</a>
-    <a href="#destinations" onclick="closeDrawer()"><i class="ti ti-route"></i> Routes</a>
-    <a href="#pricing" onclick="closeDrawer()"><i class="ti ti-sparkles"></i> Pricing</a>
-    <a href="pathbloom_login_page.html"><i class="ti ti-login"></i> Sign In</a>
+    <a href="#atlas">Atlas</a>
+    <a href="#workflow">Workspace</a>
+    <a href="#routes">Routes</a>
+    <a href="dashboard.html">Live App</a>
+    <a href="pathbloom_login_page.html">Sign in</a>
   </div>
 
-  <!-- ════════════════════════════════════════
-       HERO SECTION
-  ════════════════════════════════════════ -->
-  <section class="hero" id="hero" aria-labelledby="hero-heading">
+  <!-- HERO SECTION -->
+  <section class="hero" id="atlas" aria-labelledby="hero-heading">
+    <div class="grid-backdrop" aria-hidden="true"></div>
+    <div class="container hero-grid">
 
-    <!-- Text content -->
-    <div class="hero-content">
-      <div class="hero-eyebrow" aria-label="143 explorers online now">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        143 explorers online now
+      <div>
+        <div class="kicker">
+          <span class="kicker-dot" aria-hidden="true"></span>
+          PERSONAL TRAVEL ATLAS &amp; FIELD JOURNAL
+        </div>
+
+        <h1 class="hero-title" id="hero-heading">
+          Map every journey.<br />
+          <em>Keep every path.</em>
+        </h1>
+
+        <p class="hero-sub">
+          A focused cartographic workspace for marking visited countries and states, drawing custom geodesic routes, and keeping field notes tied directly to places on the globe.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="dashboard.html" class="btn btn-md btn-primary" id="hero-cta-main">
+            <i class="ti ti-map-2" aria-hidden="true"></i>
+            Open Atlas Workspace
+          </a>
+          <a href="pathbloom_login_page.html" class="btn btn-md btn-secondary" id="hero-cta-secondary">
+            Sign in to Account
+          </a>
+        </div>
+
+        <div class="hero-specs" aria-label="Platform capabilities">
+          <div class="spec-item">
+            <div class="spec-val">Country / State</div>
+            <div class="spec-lbl">Boundary highlighting &amp; focus</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-val">Geodesic</div>
+            <div class="spec-lbl">Route &amp; polygon telemetry</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-val">JSON Export</div>
+            <div class="spec-lbl">Portable local atlas data</div>
+          </div>
+        </div>
       </div>
 
-      <h1 class="hero-title" id="hero-heading">
-        <span class="line-green">The World</span><br/>
-        is Your<br/>
-        <span class="line-orange">Canvas.</span>
-      </h1>
+      <!-- Interactive 3D Globe Frame -->
+      <div class="atlas-frame" id="globe">
+        <div class="atlas-frame-bar">
+          <span class="atlas-frame-label">
+            <i class="ti ti-world" style="color:var(--accent)" aria-hidden="true"></i>
+            <span>Interactive Globe</span>
+          </span>
+          <div class="atlas-quick-jumps" role="group" aria-label="Focus globe on destination">
+            <button type="button" class="jump-btn active" data-lat="20" data-lng="15" data-alt="2.15" data-label="Global View">World</button>
+            <button type="button" class="jump-btn" data-lat="35.6762" data-lng="139.6503" data-alt="1.45" data-label="Tokyo · 35.68° N, 139.65° E">Tokyo</button>
+            <button type="button" class="jump-btn" data-lat="38.7169" data-lng="-9.1399" data-alt="1.45" data-label="Lisbon · 38.72° N, 9.14° W">Lisbon</button>
+            <button type="button" class="jump-btn" data-lat="64.9631" data-lng="-19.0208" data-alt="1.45" data-label="Iceland · 64.96° N, 19.02° W">Iceland</button>
+            <button type="button" class="jump-btn" data-lat="-8.4095" data-lng="115.1889" data-alt="1.45" data-label="Bali · 8.41° S, 115.19° E">Bali</button>
+          </div>
+        </div>
 
-      <p class="hero-sub">
-        Map every journey. Bloom every story. Join millions of travellers who turn their adventures into living, shareable maps the world can explore.
-      </p>
+        <div class="globe-stage">
+          <div id="globe-container" role="img" aria-label="Interactive 3D travel globe with routes and destination pins"></div>
+        </div>
 
-      <div class="hero-ctas">
-        <a href="pathbloom_login_page.html" class="btn-primary" id="hero-cta-main">
-          <i class="ti ti-map-pin" aria-hidden="true"></i>
-          Start Mapping Free
-        </a>
-        <a href="#features" class="btn-secondary" id="hero-cta-secondary">
-          <i class="ti ti-play" aria-hidden="true"></i>
-          See How It Works
-        </a>
+        <div class="atlas-frame-foot">
+          <span>Drag to orbit &middot; Scroll to zoom</span>
+          <span class="atlas-coords" id="globe-status-readout">Global View &middot; 18 Pins &middot; 10 Arcs</span>
+        </div>
       </div>
+
     </div>
-
-    <!-- Interactive Globe -->
-    <div class="globe-wrapper" id="globe">
-      <div id="globe-container" role="img" aria-label="Interactive globe showing destinations"></div>
-
-      <!-- Floating stat badges -->
-      <div class="globe-stats" aria-hidden="true">
-        <div class="globe-stat">
-          <i class="ti ti-map stat-icon"></i>
-          <div>
-            <div class="stat-num">4.2M+</div>
-            <div class="stat-lbl">Journeys mapped</div>
-          </div>
-        </div>
-        <div class="globe-stat">
-          <i class="ti ti-users stat-icon"></i>
-          <div>
-            <div class="stat-num">890K</div>
-            <div class="stat-lbl">Travellers</div>
-          </div>
-        </div>
-        <div class="globe-stat">
-          <i class="ti ti-world stat-icon"></i>
-          <div>
-            <div class="stat-num">189</div>
-            <div class="stat-lbl">Countries bloomed</div>
-          </div>
-        </div>
-        <div class="globe-stat">
-          <i class="ti ti-star stat-icon"></i>
-          <div>
-            <div class="stat-num">4.9 ★</div>
-            <div class="stat-lbl">Avg. rating</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Scroll hint -->
-      <div class="globe-hint" aria-hidden="true">
-        <span><i class="ti ti-drag-drop"></i> Drag to rotate</span>
-        <span><i class="ti ti-zoom-in"></i> Scroll to zoom</span>
-        <span><i class="ti ti-map-pin"></i> Click a pin to explore</span>
-      </div>
-    </div>
-
-    <!-- Scroll cue -->
-    <div class="scroll-cue" aria-hidden="true">
-      <span>Scroll</span>
-      <i class="ti ti-chevron-down"></i>
-    </div>
-
   </section>
 
-  <!-- ════════════════════════════════════════
-       FEATURES / HOW IT WORKS
-  ════════════════════════════════════════ -->
-  <section class="features" id="features" aria-labelledby="features-heading">
-
-    <div class="section-header">
-      <div class="section-eyebrow"><i class="ti ti-sparkles"></i> How It Works</div>
-      <h2 class="section-title" id="features-heading">
-        Your journey,<br/><span class="accent-green">beautifully mapped.</span>
-      </h2>
-      <p class="section-sub">
-        Three powerful tools work together so you can capture, share, and relive every adventure without friction.
-      </p>
-    </div>
-
-    <!-- Feature Cards -->
-    <div class="features-grid" role="list">
-
-      <!-- Card 1: Map Your Journey -->
-      <article class="feat-card" role="listitem" id="feat-map">
-        <div class="feat-step" aria-label="Step 1">01</div>
-        <div class="feat-icon-wrap" aria-hidden="true">
-          <i class="ti ti-map-2"></i>
+  <!-- WORKSPACE CAPABILITIES -->
+  <section class="section" id="workflow" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Workspace Architecture</div>
+          <h2 class="section-title" id="features-heading">Built like a mapping tool,<br />not a social feed.</h2>
         </div>
-        <h3 class="feat-title">Map Your Journey</h3>
-        <p class="feat-desc">
-          Drop pins on every destination you've visited. Draw routes, add waypoints, and build a living, interactive travel map that's uniquely yours.
+        <p class="section-desc">
+          Every panel in Pathbloom serves a clear cartographic function: mark regions, calculate route geometry, isolate countries, and log field notes.
         </p>
-        <ul class="feat-bullets" aria-label="Map features">
-          <li><i class="ti ti-check" aria-hidden="true"></i> Drag-and-drop pin placement on 3D globe</li>
-          <li><i class="ti ti-check" aria-hidden="true"></i> Custom route colours &amp; styles</li>
-          <li><i class="ti ti-check" aria-hidden="true"></i> Offline map caching for remote travel</li>
-        </ul>
-      </article>
+      </div>
 
-      <!-- Card 2: Bloom Your Story (orange accent) -->
-      <article class="feat-card orange-accent" role="listitem" id="feat-story">
-        <div class="feat-step" aria-label="Step 2">02</div>
-        <div class="feat-icon-wrap" aria-hidden="true">
-          <i class="ti ti-notebook"></i>
-        </div>
-        <h3 class="feat-title">Bloom Your Story</h3>
-        <p class="feat-desc">
-          Attach journals, photos, and voice notes to every pin. Write rich travel diaries that come alive with media, weather snapshots, and moments.
-        </p>
-        <ul class="feat-bullets" aria-label="Story features">
-          <li><i class="ti ti-check" aria-hidden="true"></i> Rich-text journals with photo galleries</li>
-          <li><i class="ti ti-check" aria-hidden="true"></i> Auto-tagged weather &amp; location details</li>
-          <li><i class="ti ti-check" aria-hidden="true"></i> Voice memos &amp; audio travel diaries</li>
-        </ul>
-      </article>
+      <div class="bento-grid">
+        <!-- Cell 1 -->
+        <article class="bento-cell">
+          <div class="bento-meta">
+            <span class="bento-tag"><i class="ti ti-world-check"></i> VISITED REGIONS</span>
+            <span class="preview-mono">ADM0 · ADM1 · ADM2</span>
+          </div>
+          <div>
+            <h3 class="bento-title">Boundary-Level Travel Tracking</h3>
+            <p class="bento-copy">
+              Enable Highlight Mode to mark countries, states, provinces, or counties directly on the vector map with persistent regional tallies.
+            </p>
+          </div>
+          <div class="ui-preview" aria-hidden="true">
+            <div class="preview-row">
+              <span class="preview-dot" style="background:var(--accent)"></span>
+              <span class="preview-label">Japan</span>
+              <span class="preview-pill">Country</span>
+            </div>
+            <div class="preview-row">
+              <span class="preview-dot" style="background:var(--cobalt)"></span>
+              <span class="preview-label">Kyoto Prefecture</span>
+              <span class="preview-pill cobalt">State</span>
+            </div>
+          </div>
+        </article>
 
-      <!-- Card 3: Discover New Paths -->
-      <article class="feat-card" role="listitem" id="feat-discover">
-        <div class="feat-step" aria-label="Step 3">03</div>
-        <div class="feat-icon-wrap" aria-hidden="true">
-          <i class="ti ti-compass"></i>
-        </div>
-        <h3 class="feat-title">Discover New Paths</h3>
-        <p class="feat-desc">
-          Explore the community map — millions of routes shared by real travellers. Filter by destination, style, or budget and find your next bloom.
-        </p>
-        <ul class="feat-bullets" aria-label="Discovery features">
-          <li><i class="ti ti-check" aria-hidden="true"></i> Community-curated route library</li>
-          <li><i class="ti ti-check" aria-hidden="true"></i> Filter by budget, duration &amp; vibe</li>
-          <li><i class="ti ti-check" aria-hidden="true"></i> Follow travellers &amp; collect inspiration</li>
-        </ul>
-      </article>
+        <!-- Cell 2 -->
+        <article class="bento-cell">
+          <div class="bento-meta">
+            <span class="bento-tag cobalt"><i class="ti ti-route-2"></i> ROUTE STUDIO</span>
+            <span class="preview-mono">TURF GEODESIC</span>
+          </div>
+          <div>
+            <h3 class="bento-title">Route, Area &amp; Waypoint Drawing</h3>
+            <p class="bento-copy">
+              Sketch multi-stop itineraries, bounding zones, or single waypoints directly on the map and get immediate kilometer or square-kilometer readouts.
+            </p>
+          </div>
+          <div class="ui-preview" aria-hidden="true">
+            <div class="preview-row">
+              <span class="preview-dot" style="background:var(--cobalt)"></span>
+              <span class="preview-label">Ring Road West Loop</span>
+              <span class="preview-mono">1,322.4 km</span>
+            </div>
+            <div class="preview-row">
+              <span class="preview-dot" style="background:var(--accent)"></span>
+              <span class="preview-label">Douro Valley Sector</span>
+              <span class="preview-mono">84.6 km²</span>
+            </div>
+          </div>
+        </article>
 
+        <!-- Cell 3 -->
+        <article class="bento-cell">
+          <div class="bento-meta">
+            <span class="bento-tag"><i class="ti ti-focus-2"></i> REGION EXPLORER</span>
+            <span class="preview-mono">SPOTLIGHT MASK</span>
+          </div>
+          <div>
+            <h3 class="bento-title">Distraction-Free Country Spotlight</h3>
+            <p class="bento-copy">
+              Search 80+ countries and subdivisions to fit camera bounds and dim surrounding territory while reviewing or planning a specific region.
+            </p>
+          </div>
+          <div class="ui-preview" aria-hidden="true">
+            <div class="preview-row">
+              <i class="ti ti-focus-2" style="color:var(--accent)"></i>
+              <span class="preview-label">Focus: Portugal &rarr; Lisbon</span>
+              <span class="preview-mono">38.72° N, 9.14° W</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Cell 4 -->
+        <article class="bento-cell">
+          <div class="bento-meta">
+            <span class="bento-tag terracotta"><i class="ti ti-notebook"></i> FIELD JOURNAL &amp; CREW</span>
+            <span class="preview-mono">LOCAL + EXPORT</span>
+          </div>
+          <div>
+            <h3 class="bento-title">Notes Tied to Coordinates</h3>
+            <p class="bento-copy">
+              Save timestamped reflections on any pinned destination, locate companions in your travel group, and export your full atlas as JSON.
+            </p>
+          </div>
+          <div class="ui-preview" aria-hidden="true">
+            <div class="preview-row">
+              <span class="preview-dot" style="background:var(--terracotta)"></span>
+              <span class="preview-label">Philosopher's Path, Kyoto</span>
+              <span class="preview-mono">Apr 2024</span>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
-
-    <!-- Process strip -->
-    <div class="process-strip" id="process-strip" aria-label="The Pathbloom process">
-      <div class="process-step">
-        <span class="ps-num" aria-hidden="true">1</span>
-        <span class="ps-label">Sign up free</span>
-      </div>
-      <i class="ti ti-chevron-right process-arrow" aria-hidden="true"></i>
-      <div class="process-step">
-        <span class="ps-num" aria-hidden="true">2</span>
-        <span class="ps-label">Drop your first pin</span>
-      </div>
-      <i class="ti ti-chevron-right process-arrow" aria-hidden="true"></i>
-      <div class="process-step">
-        <span class="ps-num" aria-hidden="true">3</span>
-        <span class="ps-label">Write your story</span>
-      </div>
-      <i class="ti ti-chevron-right process-arrow" aria-hidden="true"></i>
-      <div class="process-step">
-        <span class="ps-num" aria-hidden="true">4</span>
-        <span class="ps-label">Share &amp; inspire</span>
-      </div>
-      <i class="ti ti-chevron-right process-arrow" aria-hidden="true"></i>
-      <div class="process-step">
-        <span class="ps-num" aria-hidden="true">5</span>
-        <span class="ps-label">Discover new paths</span>
-      </div>
-    </div>
-
   </section>
 
-  <!-- ════════════════════════════════════════
-       SCRIPTS
-  ════════════════════════════════════════ -->
+  <!-- CURATED ROUTES INDEX -->
+  <section class="section" id="routes" aria-labelledby="routes-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Sample Expeditions</div>
+          <h2 class="section-title" id="routes-heading">Pre-seeded routes in your atlas.</h2>
+        </div>
+        <p class="section-desc">
+          Preview how trips, coordinates, and categories stay structured inside the dashboard. Click any route to inspect it on the globe above.
+        </p>
+      </div>
+
+      <div class="routes-table" role="table" aria-label="Sample travel expeditions">
+        <div class="route-row header" role="row">
+          <div role="columnheader">Expedition</div>
+          <div role="columnheader">Primary Stop</div>
+          <div role="columnheader">Category</div>
+          <div role="columnheader">Coordinates</div>
+          <div role="columnheader" style="text-align:right">Preview</div>
+        </div>
+
+        <div class="route-row" role="row">
+          <div class="route-name-cell" role="cell">
+            <span class="preview-dot" style="background:var(--accent)"></span>
+            <span class="route-title">Japan Cherry Blossom</span>
+          </div>
+          <div class="route-sub" role="cell">Tokyo &amp; Kyoto</div>
+          <div role="cell"><span class="preview-pill">Culture</span></div>
+          <div class="preview-mono" role="cell">35.68° N, 139.65° E</div>
+          <div class="route-action" role="cell">
+            <button type="button" class="btn btn-sm btn-secondary route-focus-btn" data-lat="35.6762" data-lng="139.6503"
+              data-label="Japan Cherry Blossom · Tokyo">Focus globe</button>
+          </div>
+        </div>
+
+        <div class="route-row" role="row">
+          <div class="route-name-cell" role="cell">
+            <span class="preview-dot" style="background:var(--terracotta)"></span>
+            <span class="route-title">Bali Coastal Retreat</span>
+          </div>
+          <div class="route-sub" role="cell">Ubud &amp; Canggu</div>
+          <div role="cell"><span class="preview-pill" style="background:var(--terracotta-soft);color:var(--terracotta)">Wellness</span></div>
+          <div class="preview-mono" role="cell">8.41° S, 115.19° E</div>
+          <div class="route-action" role="cell">
+            <button type="button" class="btn btn-sm btn-secondary route-focus-btn" data-lat="-8.4095" data-lng="115.1889"
+              data-label="Bali Coastal Retreat · Indonesia">Focus globe</button>
+          </div>
+        </div>
+
+        <div class="route-row" role="row">
+          <div class="route-name-cell" role="cell">
+            <span class="preview-dot" style="background:var(--cobalt)"></span>
+            <span class="route-title">Iceland Road Trip</span>
+          </div>
+          <div class="route-sub" role="cell">Reykjavik &amp; Ring Road</div>
+          <div role="cell"><span class="preview-pill cobalt">Adventure</span></div>
+          <div class="preview-mono" role="cell">64.96° N, 19.02° W</div>
+          <div class="route-action" role="cell">
+            <button type="button" class="btn btn-sm btn-secondary route-focus-btn" data-lat="64.9631" data-lng="-19.0208"
+              data-label="Iceland Road Trip · Ring Road">Focus globe</button>
+          </div>
+        </div>
+
+        <div class="route-row" role="row">
+          <div class="route-name-cell" role="cell">
+            <span class="preview-dot" style="background:var(--accent)"></span>
+            <span class="route-title">Lisbon &amp; Porto</span>
+          </div>
+          <div class="route-sub" role="cell">LX Factory &amp; Douro</div>
+          <div role="cell"><span class="preview-pill">Culinary</span></div>
+          <div class="preview-mono" role="cell">38.72° N, 9.14° W</div>
+          <div class="route-action" role="cell">
+            <button type="button" class="btn btn-sm btn-secondary route-focus-btn" data-lat="38.7169" data-lng="-9.1399"
+              data-label="Lisbon &amp; Porto · Portugal">Focus globe</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING CTA BAND -->
+  <section class="cta-band" aria-label="Get started">
+    <div class="container">
+      <div class="cta-box">
+        <div>
+          <h2 class="cta-title">Start building your personal atlas.</h2>
+          <p class="cta-sub">Jump directly into the interactive map workspace or sign in to manage your trips.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="pathbloom_login_page.html" class="btn btn-md btn-secondary">Sign in</a>
+          <a href="dashboard.html" class="btn btn-md btn-primary">
+            Launch Atlas <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-name" style="font-size:15px;">Path<span>bloom</span></span>
+        <span>&middot;</span>
+        <span>Your journey. Your story.</span>
+      </div>
+      <div class="footer-links">
+        <a href="#atlas">Atlas</a>
+        <a href="#workflow">Workspace</a>
+        <a href="#routes">Routes</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="pathbloom_login_page.html">Sign in</a>
+      </div>
+    </div>
+  </footer>
 
   <!-- Three.js + Globe.gl -->
   <script src="https://unpkg.com/three@0.150.1/build/three.min.js"></script>
   <script src="https://unpkg.com/globe.gl@2.27.0/dist/globe.gl.min.js"></script>
 
   <script>
-    /* ── Floating particles ── */
-    (function() {
-      const container = document.getElementById('particles');
-      for (let i = 0; i < 28; i++) {
-        const p = document.createElement('span');
-        p.className = 'particle';
-        const size = Math.random() * 3 + 1;
-        p.style.cssText = `
-          width:${size}px; height:${size}px;
-          left:${Math.random() * 100}%;
-          animation-duration:${Math.random() * 14 + 10}s;
-          animation-delay:${Math.random() * 14}s;
-        `;
-        container.appendChild(p);
-      }
-    })();
-
-    /* ── Nav scroll shrink ── */
+    /* ── Nav scroll border refinement ── */
     const nav = document.getElementById('main-nav');
     window.addEventListener('scroll', () => {
-      nav.classList.toggle('scrolled', window.scrollY > 40);
+      nav.classList.toggle('scrolled', window.scrollY > 24);
     }, { passive: true });
 
-    /* ── Mobile hamburger ── */
+    /* ── Mobile hamburger drawer ── */
     const hamburger = document.getElementById('hamburger-btn');
-    const drawer    = document.getElementById('nav-drawer');
-    const hIcon     = document.getElementById('hamburger-icon');
-    let drawerOpen  = false;
-
-    hamburger.addEventListener('click', () => {
-      drawerOpen = !drawerOpen;
-      hamburger.setAttribute('aria-expanded', drawerOpen);
-      drawer.setAttribute('aria-hidden', !drawerOpen);
-      drawer.classList.toggle('open', drawerOpen);
-      hIcon.className = drawerOpen ? 'ti ti-x' : 'ti ti-menu-2';
-    });
+    const drawer = document.getElementById('nav-drawer');
+    const hIcon = document.getElementById('hamburger-icon');
+    let drawerOpen = false;
 
     function closeDrawer() {
       drawerOpen = false;
-      hamburger.setAttribute('aria-expanded', false);
-      drawer.setAttribute('aria-hidden', true);
+      hamburger.setAttribute('aria-expanded', 'false');
+      drawer.setAttribute('aria-hidden', 'true');
       drawer.classList.remove('open');
       hIcon.className = 'ti ti-menu-2';
     }
 
+    hamburger.addEventListener('click', () => {
+      drawerOpen = !drawerOpen;
+      hamburger.setAttribute('aria-expanded', String(drawerOpen));
+      drawer.setAttribute('aria-hidden', String(!drawerOpen));
+      drawer.classList.toggle('open', drawerOpen);
+      hIcon.className = drawerOpen ? 'ti ti-x' : 'ti ti-menu-2';
+    });
+
+    drawer.querySelectorAll('a').forEach(link => link.addEventListener('click', closeDrawer));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && drawerOpen) closeDrawer();
+    });
+
     /* ── Interactive Globe (globe.gl) ── */
     (function initGlobe() {
       const el = document.getElementById('globe-container');
+      const statusEl = document.getElementById('globe-status-readout');
+      if (!el || typeof Globe === 'undefined') return;
 
-      // ── Destination pins (lat, lng, label, type)
       const destinations = [
-        { lat: 35.6762, lng: 139.6503, label: 'Tokyo',       color: '#3dcfa0', size: 1.0 },
-        { lat: 48.8566, lng:   2.3522, label: 'Paris',       color: '#3dcfa0', size: 0.9 },
-        { lat: 40.7128, lng: -74.0060, label: 'New York',    color: '#3dcfa0', size: 0.9 },
-        { lat: -33.868, lng: 151.2093, label: 'Sydney',      color: '#5dcaa5', size: 0.8 },
-        { lat: -8.4095, lng: 115.1889, label: 'Bali',        color: '#5dcaa5', size: 0.85 },
-        { lat: 38.7169, lng:  -9.1399, label: 'Lisbon',      color: '#5dcaa5', size: 0.75 },
-        { lat: 27.1751, lng:  78.0421, label: 'Agra',        color: '#D85A30', size: 0.7 },
-        { lat: -13.163, lng: -72.5451, label: 'Machu Picchu',color: '#D85A30', size: 0.7 },
-        { lat: 41.0082, lng:  28.9784, label: 'Istanbul',    color: '#5dcaa5', size: 0.75 },
-        { lat: 25.1972, lng:  55.2744, label: 'Dubai',       color: '#3dcfa0', size: 0.8 },
-        { lat: -1.9403, lng:  29.8739, label: 'Rwanda',      color: '#3dcfa0', size: 0.65 },
-        { lat: 64.9631, lng: -19.0208, label: 'Iceland',     color: '#4ae8b4', size: 0.7 },
-        { lat: 36.2048, lng: 138.2529, label: 'Kyoto',       color: '#5dcaa5', size: 0.8 },
-        { lat: -22.908, lng: -43.1729, label: 'Rio',         color: '#D85A30', size: 0.75 },
-        { lat: 51.5074, lng:  -0.1278, label: 'London',      color: '#3dcfa0', size: 0.85 },
-        { lat: 55.7558, lng:  37.6173, label: 'Moscow',      color: '#5dcaa5', size: 0.7 },
-        { lat: 19.4326, lng: -99.1332, label: 'Mexico City', color: '#D85A30', size: 0.75 },
-        { lat: -34.603, lng: -58.3816, label: 'Buenos Aires',color: '#5dcaa5', size: 0.7 },
+        { lat: 35.6762, lng: 139.6503, label: 'Tokyo', color: '#34c796', size: 1.0 },
+        { lat: 48.8566, lng: 2.3522, label: 'Paris', color: '#34c796', size: 0.9 },
+        { lat: 40.7128, lng: -74.0060, label: 'New York', color: '#34c796', size: 0.9 },
+        { lat: -33.868, lng: 151.2093, label: 'Sydney', color: '#34c796', size: 0.8 },
+        { lat: -8.4095, lng: 115.1889, label: 'Bali', color: '#d85a30', size: 0.85 },
+        { lat: 38.7169, lng: -9.1399, label: 'Lisbon', color: '#34c796', size: 0.75 },
+        { lat: 27.1751, lng: 78.0421, label: 'Agra', color: '#d85a30', size: 0.7 },
+        { lat: -13.163, lng: -72.5451, label: 'Machu Picchu', color: '#d85a30', size: 0.7 },
+        { lat: 41.0082, lng: 28.9784, label: 'Istanbul', color: '#34c796', size: 0.75 },
+        { lat: 25.1972, lng: 55.2744, label: 'Dubai', color: '#34c796', size: 0.8 },
+        { lat: -1.9403, lng: 29.8739, label: 'Rwanda', color: '#34c796', size: 0.65 },
+        { lat: 64.9631, lng: -19.0208, label: 'Iceland', color: '#5c8df6', size: 0.75 },
+        { lat: 36.2048, lng: 138.2529, label: 'Kyoto', color: '#34c796', size: 0.8 },
+        { lat: -22.908, lng: -43.1729, label: 'Rio', color: '#d85a30', size: 0.75 },
+        { lat: 51.5074, lng: -0.1278, label: 'London', color: '#34c796', size: 0.85 },
+        { lat: 55.7558, lng: 37.6173, label: 'Moscow', color: '#34c796', size: 0.7 },
+        { lat: 19.4326, lng: -99.1332, label: 'Mexico City', color: '#d85a30', size: 0.75 },
+        { lat: -34.603, lng: -58.3816, label: 'Buenos Aires', color: '#34c796', size: 0.7 },
       ];
 
-      // ── Travel arcs between popular routes
       const arcs = [
-        { startLat: 35.6762, startLng: 139.6503, endLat: -8.4095, endLng: 115.1889 }, // Tokyo → Bali
-        { startLat: -8.4095, startLng: 115.1889, endLat: 38.7169, endLng:  -9.1399 }, // Bali → Lisbon
-        { startLat: 48.8566, startLng:   2.3522, endLat: 40.7128, endLng: -74.0060 }, // Paris → New York
-        { startLat: 40.7128, startLng: -74.0060, endLat: -22.908, endLng: -43.1729 }, // NYC → Rio
-        { startLat: 51.5074, startLng:  -0.1278, endLat: 25.1972, endLng:  55.2744 }, // London → Dubai
-        { startLat: 25.1972, startLng:  55.2744, endLat: 27.1751, endLng:  78.0421 }, // Dubai → Agra
-        { startLat: 64.9631, startLng: -19.0208, endLat: 48.8566, endLng:   2.3522 }, // Iceland → Paris
-        { startLat: -33.868, startLng: 151.2093, endLat: 36.2048, endLng: 138.2529 }, // Sydney → Kyoto
-        { startLat: -13.163, startLng: -72.5451, endLat: 40.7128, endLng: -74.0060 }, // Machu Picchu → NYC
-        { startLat: 41.0082, startLng:  28.9784, endLat: 48.8566, endLng:   2.3522 }, // Istanbul → Paris
+        { startLat: 35.6762, startLng: 139.6503, endLat: -8.4095, endLng: 115.1889 },
+        { startLat: -8.4095, startLng: 115.1889, endLat: 38.7169, endLng: -9.1399 },
+        { startLat: 48.8566, startLng: 2.3522, endLat: 40.7128, endLng: -74.0060 },
+        { startLat: 40.7128, startLng: -74.0060, endLat: -22.908, endLng: -43.1729 },
+        { startLat: 51.5074, startLng: -0.1278, endLat: 25.1972, endLng: 55.2744 },
+        { startLat: 25.1972, startLng: 55.2744, endLat: 27.1751, endLng: 78.0421 },
+        { startLat: 64.9631, startLng: -19.0208, endLat: 48.8566, endLng: 2.3522 },
+        { startLat: -33.868, startLng: 151.2093, endLat: 36.2048, endLng: 138.2529 },
+        { startLat: -13.163, startLng: -72.5451, endLat: 40.7128, endLng: -74.0060 },
+        { startLat: 41.0082, startLng: 28.9784, endLat: 48.8566, endLng: 2.3522 },
       ];
 
-      // Create the globe
       const globe = Globe({ animateIn: false })(el)
-        // ── Appearance
         .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-dark.jpg')
         .bumpImageUrl(null)
         .backgroundImageUrl(null)
         .backgroundColor('rgba(0,0,0,0)')
-
-        // ── Points (destination pins)
         .pointsData(destinations)
         .pointLat('lat')
         .pointLng('lng')
@@ -1209,83 +1315,97 @@
         .pointAltitude(0.015)
         .pointLabel(d => `
           <div style="
-            background:rgba(9,21,16,0.90);
-            border:1px solid rgba(93,202,165,0.25);
-            border-radius:10px;
-            padding:8px 14px;
-            font-family:Inter,sans-serif;
-            color:#e1f0ea;
-            font-size:13px;
-            font-weight:500;
-            backdrop-filter:blur(12px);
-            box-shadow:0 4px 16px rgba(0,0,0,0.5);
+            background:#0f1613;
+            border:1px solid rgba(220,238,229,0.18);
+            border-radius:6px;
+            padding:6px 10px;
+            font-family:'Plus Jakarta Sans',sans-serif;
+            color:#ebf2ef;
+            font-size:12px;
+            font-weight:600;
+            box-shadow:0 8px 20px rgba(0,0,0,0.55);
           ">
             <span style="color:${d.color}">●</span> ${d.label}
           </div>
         `)
-
-        // ── Arcs (travel routes)
         .arcsData(arcs)
         .arcStartLat('startLat')
         .arcStartLng('startLng')
         .arcEndLat('endLat')
         .arcEndLng('endLng')
-        .arcColor(() => ['rgba(61,207,160,0.0)', 'rgba(61,207,160,0.65)', 'rgba(61,207,160,0.0)'])
-        .arcDashLength(0.4)
-        .arcDashGap(0.15)
-        .arcDashAnimateTime(2200)
-        .arcStroke(0.4)
-        .arcAltitude(0.2)
-
-        // ── Atmosphere
-        .atmosphereColor('#3dcfa0')
-        .atmosphereAltitude(0.18)
-
-        // ── Camera controls
+        .arcColor(() => ['rgba(52,199,150,0.0)', 'rgba(52,199,150,0.65)', 'rgba(52,199,150,0.0)'])
+        .arcDashLength(0.42)
+        .arcDashGap(0.16)
+        .arcDashAnimateTime(2400)
+        .arcStroke(0.45)
+        .arcAltitude(0.18)
+        .atmosphereColor('#34c796')
+        .atmosphereAltitude(0.14)
         .enablePointerInteraction(true);
 
-      // Set initial camera position (slightly tilted, centred)
-      globe.pointOfView({ lat: 15, lng: 10, altitude: 2.2 });
+      globe.pointOfView({ lat: 20, lng: 15, altitude: 2.15 });
 
-      // Auto-rotate gently
       let autoRotate = true;
       let rotateRAF;
+      let resumeTimer;
 
       function doAutoRotate() {
         if (!autoRotate) return;
         globe.pointOfView(pov => ({
           lat: pov.lat,
-          lng: pov.lng + 0.12,
+          lng: pov.lng + 0.10,
           altitude: pov.altitude
         }));
         rotateRAF = requestAnimationFrame(doAutoRotate);
       }
-
       doAutoRotate();
 
-      // Pause auto-rotate on user interaction, resume after 4s idle
-      let resumeTimer;
+      function pauseRotateTemporary() {
+        autoRotate = false;
+        cancelAnimationFrame(rotateRAF);
+        clearTimeout(resumeTimer);
+        resumeTimer = setTimeout(() => {
+          autoRotate = true;
+          doAutoRotate();
+        }, 4500);
+      }
+
       el.addEventListener('pointerdown', () => {
         autoRotate = false;
         cancelAnimationFrame(rotateRAF);
         clearTimeout(resumeTimer);
       });
+      el.addEventListener('pointerup', pauseRotateTemporary);
 
-      el.addEventListener('pointerup', () => {
-        clearTimeout(resumeTimer);
-        resumeTimer = setTimeout(() => {
-          autoRotate = true;
-          doAutoRotate();
-        }, 4000);
+      function focusGlobe(lat, lng, altitude, label) {
+        pauseRotateTemporary();
+        globe.pointOfView({ lat, lng, altitude }, 850);
+        if (statusEl && label) statusEl.textContent = label;
+      }
+
+      document.querySelectorAll('.jump-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.jump-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          focusGlobe(parseFloat(btn.dataset.lat), parseFloat(btn.dataset.lng), parseFloat(btn.dataset.alt), btn.dataset.label);
+        });
       });
 
-      // Responsive resize
+      document.querySelectorAll('.route-focus-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('atlas')?.scrollIntoView({ behavior: 'smooth' });
+          focusGlobe(parseFloat(btn.dataset.lat), parseFloat(btn.dataset.lng), 1.45, btn.dataset.label);
+          document.querySelectorAll('.jump-btn').forEach(b => b.classList.remove('active'));
+        });
+      });
+
       const resizeObs = new ResizeObserver(() => {
-        globe.width(el.offsetWidth).height(el.offsetHeight);
+        if (el.offsetWidth > 0 && el.offsetHeight > 0) {
+          globe.width(el.offsetWidth).height(el.offsetHeight);
+        }
       });
       resizeObs.observe(el);
 
-      // Apply globe renderer tweaks for transparency
       setTimeout(() => {
         const renderer = globe.renderer();
         if (renderer) {
@@ -1293,27 +1413,8 @@
           renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         }
       }, 100);
-
-    })();
-
-    /* ── Scroll-reveal: feature cards + process strip ── */
-    (function() {
-      const cards   = document.querySelectorAll('.feat-card');
-      const strip   = document.getElementById('process-strip');
-      const targets = [...cards, strip];
-
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.15 });
-
-      targets.forEach(t => observer.observe(t));
     })();
   </script>
-
 </body>
+
 </html>
